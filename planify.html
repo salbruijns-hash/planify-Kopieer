@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLANIFY — Your workspace, your way</title>
+<style>
+:root{
+ --bg:#09090d;--sidebar:#0e0e13;--panel:#14141b;--panel2:#1a1a23;--line:#292934;
+ --text:#f4f4f7;--muted:#9696a5;--soft:#686877;--accent:#e63946;--accent-rgb:230,57,70;
+ --good:#4dc99a;--warn:#e5b65c;--radius:17px;--pad:19px;--shadow:0 20px 60px #0005;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr)}
+.sidebar{background:var(--sidebar);border-right:1px solid var(--line);padding:23px 16px;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:3px 8px 34px}.logo{height:39px;width:39px;border-radius:12px;background:var(--accent);color:white;display:grid;place-items:center;font-size:21px;font-weight:900;box-shadow:0 8px 24px rgba(var(--accent-rgb),.27)}.brand b{font-size:17px;letter-spacing:3px}.brand small{display:block;color:var(--soft);font-size:9px;letter-spacing:2px;margin-top:3px}
+.nav-label{color:var(--soft);font-size:10px;font-weight:800;letter-spacing:1.7px;padding:0 10px 10px;margin-top:8px}.nav{display:grid;gap:5px}.nav button,.bottom-nav button{border:0;background:transparent;color:var(--muted);padding:11px 12px;border-radius:11px;text-align:left;display:flex;align-items:center;gap:12px;transition:.18s}.nav button:hover,.bottom-nav button:hover{background:#ffffff09;color:var(--text)}.nav button.active{background:rgba(var(--accent-rgb),.13);color:var(--accent)}.nav .ico{width:18px;text-align:center;font-size:16px}.nav .count{margin-left:auto;font-size:10px;color:var(--soft)}.bottom-nav{margin-top:auto}.side-user{margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:13px;display:flex;align-items:center;gap:10px}.mini-avatar{width:32px;height:32px;border-radius:50%;background:rgba(var(--accent-rgb),.15);color:var(--accent);display:grid;place-items:center;font-weight:800}.side-user strong{font-size:11px;display:block}.side-user small{font-size:10px;color:var(--soft)}
+main{min-width:0}.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);z-index:3}.crumb{font-size:12px;color:var(--muted)}.crumb strong{color:var(--text);font-weight:650}.top-actions{display:flex;align-items:center;gap:12px}.today{font-size:11px;color:var(--muted)}.icon-btn{height:36px;width:36px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:10px}.icon-btn:hover{color:var(--text);border-color:#555}.avatar{height:34px;width:34px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);border:1px solid rgba(var(--accent-rgb),.35);color:var(--accent);font-weight:800}
+.content{max-width:1500px;margin:auto;padding:34px 35px 52px}.page{display:none}.page.active{display:block}.eyebrow{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}.heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:12px 0 25px}.heading h1{font-size:34px;letter-spacing:-1.3px;margin:0 0 7px}.heading p{margin:0;color:var(--muted);font-size:13px}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel2);color:var(--text);font-size:12px;font-weight:700;transition:.18s}.btn:hover{filter:brightness(1.13)}.btn.primary{border-color:var(--accent);background:var(--accent);color:white;box-shadow:0 7px 20px rgba(var(--accent-rgb),.2)}.btn.ghost{background:transparent}.btn.small{padding:7px 10px;font-size:11px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad);min-width:0}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.card-head h3{margin:0;font-size:13px}.card-head p{margin:5px 0 0;font-size:10px;color:var(--muted)}.muted{color:var(--muted)}.tiny{font-size:10px;color:var(--soft)}
+.widget-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px}.widget{min-width:0}.widget[data-widget="stats"]{grid-column:span 12}.widget[data-widget="progress"],.widget[data-widget="tasks"]{grid-column:span 7}.widget[data-widget="calendar"],.widget[data-widget="focus"]{grid-column:span 5}.widget[data-widget="notes"]{grid-column:span 12}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.stat-icon{color:var(--accent);font-size:17px}.stat-value{font-size:29px;font-weight:780;letter-spacing:-1px;margin:17px 0 4px}.stat-foot{font-size:10px;color:var(--soft)}
+.progress-line{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:18px}.progress-fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}.progress-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--soft);margin-top:9px}.big-percent{font-weight:800;color:var(--accent);font-size:24px}
+.task-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.search{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:var(--text);font-size:11px;min-width:0;width:180px}.task-tabs{display:flex;gap:17px;border-bottom:1px solid var(--line);margin:0 -1px 5px}.task-tabs button{border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font-size:10px;font-weight:750;padding:11px 0}.task-tabs button.active{color:var(--text);border-color:var(--accent)}.task-list{min-height:65px}.task-row{display:flex;align-items:center;gap:11px;padding:13px 2px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.task-row:last-child{border-bottom:0}.check{height:19px;width:19px;border:1px solid #666675;border-radius:50%;background:transparent;color:white;display:grid;place-items:center;flex:none}.check.done{background:var(--accent);border-color:var(--accent)}.task-main{flex:1;min-width:0}.task-completable{cursor:pointer;border-radius:7px;padding:3px 4px;margin:-3px -4px;transition:background .15s}.task-completable:hover{background:rgba(var(--accent-rgb),.07)}.task-title{font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task-title.done{text-decoration:line-through;color:var(--soft)}.task-meta{font-size:9px;color:var(--soft);margin-top:5px}.priority{font-size:9px;padding:5px 7px;border-radius:6px;font-weight:800}.priority.high{color:#ff858c;background:rgba(230,57,70,.13)}.priority.medium{color:#e8bc66;background:rgba(229,182,92,.13)}.priority.low{color:var(--muted);background:var(--panel2)}.task-actions{display:flex;gap:3px;opacity:.5}.task-row:hover .task-actions{opacity:1}.empty{padding:25px;text-align:center;color:var(--soft);font-size:11px}.mini-cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.mini-cal-top strong{font-size:11px}.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal-cell{font-size:9px;color:var(--muted);padding:7px 0;border-radius:7px;position:relative}.cal-cell.day{color:var(--soft);font-weight:800}.cal-cell.today{background:var(--accent);color:white;font-weight:800}.cal-cell.has-task:after{content:"";position:absolute;bottom:2px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:var(--accent)}.cal-cell.today.has-task:after{background:white}
+.focus-time{font-size:42px;font-weight:800;text-align:center;letter-spacing:-2px;margin:15px 0 4px}.focus-caption{text-align:center;color:var(--muted);font-size:10px}.focus-actions{display:flex;justify-content:center;gap:8px;margin-top:17px}.note-area{width:100%;min-height:100px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px;font-size:11px;line-height:1.6;outline:none}
+.view-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.5px}.field input,.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);outline:none}.field textarea{min-height:80px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--accent)}.modal-back{position:fixed;inset:0;background:#000b;backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:17px;z-index:10}.modal-back.show{display:flex}.modal{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:22px;box-shadow:var(--shadow)}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-head h2{margin:0;font-size:17px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.settings-layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}.setting-card h3{font-size:13px;margin:0 0 6px}.setting-card>p{font-size:10px;color:var(--muted);line-height:1.6;margin:0 0 16px}.swatches{display:flex;gap:11px;flex-wrap:wrap;align-items:center}.swatch{height:31px;width:31px;border:2px solid transparent;border-radius:50%;background:var(--swatch);padding:0}.swatch.selected{outline:2px solid var(--text);outline-offset:3px}.custom-color{height:32px;width:42px;border:1px solid var(--line);background:transparent;border-radius:8px;padding:2px}.choice-row{display:flex;gap:8px;flex-wrap:wrap}.choice{border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:var(--bg);color:var(--muted);font-size:10px}.choice.selected{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.1)}.widget-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.widget-setting:last-child{border-bottom:0}.widget-setting strong{font-size:11px}.widget-setting small{display:block;color:var(--soft);font-size:9px;margin-top:3px}.switch{appearance:none;width:34px;height:19px;border-radius:20px;background:#44444e;position:relative;cursor:pointer;flex:none;transition:.2s}.switch:checked{background:var(--accent)}.switch:after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:white;top:3px;left:3px;transition:.2s}.switch:checked:after{left:18px}.order-row{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid var(--line)}.order-row span{flex:1;font-size:10px;color:var(--muted)}.order-row button{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:6px;padding:4px 8px}
+.project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.project-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px}.project-card h3{font-size:13px;margin:0 0 6px}.project-card p{color:var(--muted);font-size:10px;line-height:1.5}.project-number{font-size:23px;font-weight:800;margin-top:16px}.calendar-large{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.calendar-large .cal-head{text-align:center;color:var(--soft);font-size:10px;font-weight:800;padding:8px}.calendar-large .cal-date{min-height:85px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px;font-size:10px;color:var(--muted)}.calendar-large .cal-date.today{border-color:var(--accent)}.calendar-large .cal-date .event{display:block;margin-top:5px;padding:4px 5px;background:rgba(var(--accent-rgb),.13);color:var(--accent);border-radius:5px;font-size:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 15px;color:var(--text);font-size:11px;box-shadow:var(--shadow);display:none;z-index:20}
+.footer{margin-top:32px;padding-top:15px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--soft);font-size:9px;letter-spacing:1px}
+body.compact{--pad:13px;--radius:12px}body.compact .task-row{padding:9px 2px}body.light{--bg:#f4f5f8;--sidebar:#fff;--panel:#fff;--panel2:#f0f1f5;--line:#e2e3e9;--text:#20212a;--muted:#626574;--soft:#9295a3;--shadow:0 20px 60px #10102018}
+body.light .topbar{background:color-mix(in srgb,var(--bg) 90%,transparent)}body.light .search,body.light .field input,body.light .field select,body.light .field textarea,body.light .note-area{background:#fafbfc}body.light .icon-btn{background:white}body.light .choice,body.light .order-row button{background:#f8f8fa}body.light .calendar-large .cal-date{background:#fff}
+
+.widget[data-widget="stocks"],.widget[data-widget="habits"]{grid-column:span 7}
+.widget[data-widget="goals"],.widget[data-widget="links"]{grid-column:span 5}
+.widget-list{display:grid;gap:0}.stock-row,.habit-row,.link-row,.goal-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.stock-row:last-child,.habit-row:last-child,.link-row:last-child,.goal-row:last-child{border-bottom:0}
+.stock-symbol{width:37px;height:37px;border-radius:11px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.12);color:var(--accent);font-size:10px;font-weight:900;flex:none}.stock-main,.goal-main,.link-main{min-width:0;flex:1}.stock-main strong,.goal-main strong,.link-main strong{font-size:11px;display:block}.stock-main small,.goal-main small,.link-main small{display:block;color:var(--soft);font-size:9px;margin-top:4px}.stock-price{text-align:right;font-size:11px;font-weight:750}.stock-change{font-size:9px;margin-top:4px}.positive{color:var(--good)}.negative{color:#ff858c}.market-note{font-size:9px;color:var(--soft);background:var(--panel2);border-radius:8px;padding:8px 10px;margin-bottom:8px;line-height:1.5}.goal-track{height:6px;border-radius:20px;background:var(--panel2);overflow:hidden;margin-top:8px}.goal-track span{height:100%;display:block;background:var(--accent);border-radius:20px}.goal-number{font-size:9px;color:var(--soft);margin-top:5px}.habit-check{height:19px;width:19px;border-radius:6px;border:1px solid #666675;background:transparent;color:white;display:grid;place-items:center;flex:none;font-size:11px}.habit-check.done{background:var(--accent);border-color:var(--accent)}.link-icon{height:30px;width:30px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;color:var(--accent);flex:none}.inline-actions{display:flex;gap:4px}.inline-actions button{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:7px;padding:5px 7px;font-size:9px}.inline-actions button:hover{border-color:var(--accent);color:var(--text)}.goal-row{align-items:flex-start}.stock-total{font-size:10px;color:var(--muted)}
+@media(max-width:1050px){.widget[data-widget="stocks"],.widget[data-widget="habits"],.widget[data-widget="goals"],.widget[data-widget="links"]{grid-column:span 6}}
+@media(max-width:1050px){.widget[data-widget="progress"],.widget[data-widget="tasks"],.widget[data-widget="calendar"],.widget[data-widget="focus"]{grid-column:span 6}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{height:auto;min-height:0;position:static;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 3px 11px}.nav-label,.bottom-nav,.side-user{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 10px;font-size:11px}.topbar{height:57px;padding:0 16px}.content{padding:23px 15px 40px}.heading{align-items:flex-start;flex-direction:column}.heading h1{font-size:28px}.widget[data-widget]{grid-column:span 12}.settings-layout{grid-template-columns:1fr}.project-grid{grid-template-columns:1fr}.today{display:none}}
+@media(max-width:420px){.stats{gap:8px}.stat{padding:12px}.stat-value{font-size:24px}.card{padding:14px}.top-actions{gap:7px}}
+
+/* First-time product tour */
+.tour-layer{display:none;position:fixed;inset:0;z-index:10000;pointer-events:none}
+.tour-layer.show{display:block}
+.tour-spotlight{display:none;position:fixed;z-index:10001;pointer-events:none;border:2px solid var(--accent);border-radius:14px;box-shadow:0 0 0 4px rgba(var(--accent-rgb),.22),0 0 0 9999px rgba(3,3,7,.78);transition:top .22s ease,left .22s ease,width .22s ease,height .22s ease}
+.tour-backdrop{display:none;position:fixed;inset:0;background:rgba(3,3,7,.82);z-index:10000}
+.tour-layer.welcome .tour-backdrop{display:block}
+.tour-card{position:fixed;z-index:10003;right:24px;bottom:24px;width:min(430px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;pointer-events:auto;background:#17171f;border:1px solid #393944;border-radius:20px;padding:22px;box-shadow:0 24px 90px #000b;color:#f4f4f7}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.tour-brand{font-size:10px;font-weight:850;letter-spacing:1.9px;color:#ff7780;display:flex;align-items:center;gap:8px}
+.tour-brand-mark{width:24px;height:24px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900;letter-spacing:0}
+.tour-step-count{font-size:10px;color:#9292a1}
+.tour-progress{height:4px;background:#30303a;border-radius:20px;overflow:hidden;margin-bottom:18px}
+.tour-progress-fill{height:100%;width:0;background:var(--accent);transition:width .2s}
+.tour-card h2{font-size:22px;letter-spacing:-.6px;margin:0 0 9px}
+.tour-card p{font-size:12px;line-height:1.7;color:#b4b4c0;margin:0;min-height:56px}
+.tour-hint{margin-top:13px;padding:10px 12px;border-radius:10px;background:#ffffff08;color:#9292a1;font-size:10px;line-height:1.5}
+.tour-actions{display:flex;align-items:center;gap:8px;margin-top:20px}
+.tour-actions .tour-skip{border:0;background:transparent;color:#9999a8;font-size:11px;padding:10px 5px}
+.tour-actions .tour-skip:hover{color:white}
+.tour-actions .tour-spacer{flex:1}
+.tour-actions .tour-back{border:1px solid #393944;background:#22222b;color:#ddd;border-radius:10px;padding:10px 13px;font-size:11px}
+.tour-actions .tour-next{border:1px solid var(--accent);background:var(--accent);color:white;border-radius:10px;padding:10px 15px;font-size:11px;font-weight:800}
+.tour-actions button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:600px){
+ .tour-card{left:12px;right:12px;bottom:12px;width:auto;padding:18px;border-radius:16px}
+ .tour-card h2{font-size:19px}
+ .tour-card p{font-size:11px;min-height:0}
+ .tour-actions{margin-top:14px}
+}
+
+
+/* PIP — original PLANIFY guide mascot */
+.tour-card{width:min(550px,calc(100vw - 32px));}
+.tour-story{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:center;margin:2px 0 5px}
+.tour-mascot-wrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:145px}
+.tour-mascot{width:116px;height:124px;overflow:visible;filter:drop-shadow(0 13px 15px rgba(0,0,0,.32));animation:pipBob 3s ease-in-out infinite;transform-origin:50% 80%}
+.tour-mascot .pip-eye{transform-box:fill-box;transform-origin:center;animation:pipBlink 5.2s infinite}
+.tour-mascot .pip-arm-left{transform-box:fill-box;transform-origin:top right;animation:pipWave 2.8s ease-in-out infinite}
+.tour-mascot .pip-arm-right{transform-box:fill-box;transform-origin:top left;animation:pipWaveRight 3.2s ease-in-out infinite}
+.tour-mascot-label{margin-top:-2px;color:#ff858d;font-size:9px;font-weight:900;letter-spacing:2px}
+.tour-speech{position:relative;padding:14px 15px;background:#20202a;border:1px solid #393944;border-radius:15px;min-width:0}
+.tour-speech:before{content:"";position:absolute;left:-8px;top:43px;width:14px;height:14px;background:#20202a;border-left:1px solid #393944;border-bottom:1px solid #393944;transform:rotate(45deg)}
+.tour-voice{font-size:9px;font-weight:900;letter-spacing:1.55px;color:#ff858d;margin-bottom:8px}
+.tour-card h2{font-size:20px;letter-spacing:-.55px;margin:0 0 7px}
+.tour-card p{font-size:11px;line-height:1.65;color:#c0c0ca;margin:0;min-height:0}
+.tour-hint{margin-top:13px}
+@keyframes pipBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@keyframes pipBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+@keyframes pipWave{0%,100%{transform:rotate(0)}40%{transform:rotate(-17deg)}65%{transform:rotate(5deg)}}
+@keyframes pipWaveRight{0%,100%{transform:rotate(0)}42%{transform:rotate(12deg)}68%{transform:rotate(-4deg)}}
+@media(max-width:600px){
+ .tour-card{left:12px;right:12px;bottom:12px;width:auto;padding:16px}
+ .tour-story{grid-template-columns:78px minmax(0,1fr);gap:10px}
+ .tour-mascot-wrap{min-height:108px}
+ .tour-mascot{width:82px;height:94px}
+ .tour-mascot-label{font-size:8px}
+ .tour-speech{padding:11px 12px}
+ .tour-speech:before{top:36px}
+ .tour-card h2{font-size:17px}
+ .tour-card p{font-size:10px;line-height:1.55}
+}
+@media(prefers-reduced-motion:reduce){
+ .tour-mascot,.tour-mascot .pip-eye,.tour-mascot .pip-arm-left,.tour-mascot .pip-arm-right{animation:none}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">P</div><div><b>PLANIFY</b><small>YOUR SPACE. YOUR RULES.</small></div></div>
+ <div class="nav-label">WORKSPACE</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-page="Overview"><span class="ico">◫</span>Overview</button>
+  <button data-page="Tasks"><span class="ico">✓</span>My tasks <span class="count" id="navCount"></span></button>
+  <button data-page="Calendar"><span class="ico">▦</span>Calendar</button>
+  <button data-page="Projects"><span class="ico">▤</span>Projects</button>
+  <button data-page="Focus"><span class="ico">◷</span>Focus</button>
+ </nav>
+ <div class="bottom-nav"><div class="nav-label">PERSONALIZE</div><button data-page="Customize"><span class="ico">✳</span>Customize workspace</button></div>
+ <div class="side-user"><div class="mini-avatar" id="sideInitial">P</div><div><strong id="sideName">Your workspace</strong><small>Personal space</small></div></div>
+</aside>
+<main>
+ <header class="topbar"><div class="crumb">Workspace&nbsp; / &nbsp;<strong id="crumb">Overview</strong></div><div class="top-actions"><span class="today" id="todayText"></span><button class="icon-btn" id="restartTourTop" title="Take the product tour again" aria-label="Take the product tour again">?</button><button class="icon-btn" id="quickCustomize" title="Customize">⚙</button><div class="avatar" id="topInitial">P</div></div></header>
+ <div class="content">
+  <section class="page active" id="page-Overview">
+   <div class="eyebrow">✦ YOUR PERSONAL PRODUCTIVITY SPACE</div>
+   <div class="heading"><div><h1 id="welcome">Welcome back.</h1><p>Your day, organised around the way you work.</p></div><button class="btn primary" id="addTaskTop">＋&nbsp; New task</button></div>
+   <div class="widget-grid" id="widgetGrid">
+    <div class="widget" data-widget="stats"><div class="stats">
+     <div class="stat"><div class="stat-top">Total tasks <span class="stat-icon">◎</span></div><div class="stat-value" id="statTotal">0</div><div class="stat-foot">In your workspace</div></div>
+     <div class="stat"><div class="stat-top">Completed <span class="stat-icon">✓</span></div><div class="stat-value" id="statDone">0</div><div class="stat-foot">One step at a time</div></div>
+     <div class="stat"><div class="stat-top">Remaining <span class="stat-icon">◷</span></div><div class="stat-value" id="statOpen">0</div><div class="stat-foot">Still on your list</div></div>
+     <div class="stat"><div class="stat-top">Completion <span class="stat-icon">↗</span></div><div class="stat-value" id="statRate">0%</div><div class="stat-foot">Overall progress</div></div>
+    </div></div>
+    <div class="widget" data-widget="progress"><div class="card"><div class="card-head"><div><h3>Daily progress</h3><p>Consistency creates momentum.</p></div><span class="big-percent" id="progressPercent">0%</span></div><div class="progress-line"><div class="progress-fill" id="progressFill"></div></div><div class="progress-meta"><span id="progressDone">0 completed</span><span id="progressOpen">0 remaining</span></div></div></div>
+    <div class="widget" data-widget="calendar"><div class="card"><div class="card-head"><div><h3>Calendar overview</h3><p>Your month at a glance.</p></div><button class="btn small ghost" id="goCalendar">Open calendar ↗</button></div><div class="mini-cal-top"><button class="icon-btn" id="miniPrev">‹</button><strong id="miniMonth"></strong><button class="icon-btn" id="miniNext">›</button></div><div class="cal-grid" id="miniCal"></div></div></div>
+    <div class="widget" data-widget="tasks"><div class="card"><div class="card-head"><div><h3>Priority tasks</h3><p>The things that matter next.</p></div><button class="btn small ghost" id="goTasks">View all ↗</button></div><div id="dashTasks" class="task-list"></div></div></div>
+    <div class="widget" data-widget="focus"><div class="card"><div class="card-head"><div><h3>Focus session</h3><p>Protect your attention.</p></div><span class="tiny">POMODORO</span></div><div class="focus-time" id="dashTimer">25:00</div><div class="focus-caption" id="dashTimerLabel">Ready when you are</div><div class="focus-actions"><button class="btn primary small" id="dashStart">Start focus</button><button class="btn small" id="dashReset">Reset</button></div></div></div>
+    <div class="widget" data-widget="notes"><div class="card"><div class="card-head"><div><h3>Quick notes</h3><p>A space for thoughts, reminders and ideas. Saved automatically on this device.</p></div><span class="tiny" id="noteSaved">SAVED LOCALLY</span></div><textarea class="note-area" id="quickNote" placeholder="Write something you don't want to forget..."></textarea></div></div>
+    <div class="widget" data-widget="stocks"><div class="card"><div class="card-head"><div><h3>Market watchlist</h3><p>Track symbols and your own paper portfolio.</p></div><button class="btn small" id="addStock">＋ Add symbol</button></div><div class="market-note">Manual price entry · Not live market data, a broker, or investment advice. Use this as a personal learning tracker.</div><div class="stock-total" id="stockSummary">No symbols tracked yet.</div><div class="widget-list" id="stockList"></div></div></div>
+    <div class="widget" data-widget="goals"><div class="card"><div class="card-head"><div><h3>Personal goals</h3><p>Break a big ambition into progress.</p></div><button class="btn small" id="addGoal">＋ Add goal</button></div><div class="widget-list" id="goalList"></div></div></div>
+    <div class="widget" data-widget="habits"><div class="card"><div class="card-head"><div><h3>Daily habits</h3><p>Small actions, repeated consistently.</p></div><button class="btn small" id="addHabit">＋ Add habit</button></div><div class="widget-list" id="habitList"></div></div></div>
+    <div class="widget" data-widget="links"><div class="card"><div class="card-head"><div><h3>Quick links</h3><p>Your favourite websites in one place.</p></div><button class="btn small" id="addLink">＋ Add link</button></div><div class="widget-list" id="linkList"></div></div></div>
+   </div>
+   <div class="footer"><span>PLANIFY · PERSONAL WORKSPACE</span><span>YOUR SPACE. YOUR RULES.</span></div>
+  </section>
+  <section class="page" id="page-Tasks">
+   <div class="eyebrow">WORKSPACE</div><div class="heading"><div><h1>My tasks</h1><p>Keep track of what needs your attention.</p></div><button class="btn primary" id="addTaskPage">＋ New task</button></div>
+   <div class="card"><div class="card-head"><div><h3>All tasks</h3><p id="taskSummary">Your personal task list.</p></div><div class="view-toolbar"><input class="search" id="taskSearch" placeholder="⌕ Search tasks..."><select class="search" id="taskSort"><option value="date">Due date</option><option value="priority">Priority</option><option value="created">Recently added</option></select></div></div>
+    <div class="task-tabs" id="taskTabs"><button class="active" data-filter="All">All</button><button data-filter="Open">Open</button><button data-filter="Completed">Completed</button></div><div id="allTasks" class="task-list"></div>
+   </div><div class="footer"><span>PLANIFY · TASK MANAGEMENT</span><span>MAKE SPACE FOR WHAT MATTERS.</span></div>
+  </section>
+  <section class="page" id="page-Calendar">
+   <div class="eyebrow">TIME & PLANNING</div><div class="heading"><div><h1>Calendar</h1><p>See your deadlines and plan ahead.</p></div><div class="view-toolbar"><button class="btn" id="calPrev">← Previous</button><button class="btn" id="calToday">Today</button><button class="btn" id="calNext">Next →</button></div></div>
+   <div class="card"><div class="card-head"><h3 id="calendarTitle">Month</h3><span class="tiny">TASK DEADLINES</span></div><div class="calendar-large" id="largeCalendar"></div></div>
+   <div class="footer"><span>PLANIFY · CALENDAR</span><span>PLAN WITH INTENTION.</span></div>
+  </section>
+  <section class="page" id="page-Projects">
+   <div class="eyebrow">WORKSPACE</div><div class="heading"><div><h1>Projects</h1><p>Group your tasks around the bigger picture.</p></div><button class="btn primary" id="addProject">＋ New project</button></div>
+   <div class="project-grid" id="projectGrid"></div><div class="footer"><span>PLANIFY · PROJECTS</span><span>BIG THINGS START SMALL.</span></div>
+  </section>
+  <section class="page" id="page-Focus">
+   <div class="eyebrow">DEEP WORK</div><div class="heading"><div><h1>Focus mode</h1><p>One task. One session. Your attention.</p></div></div>
+   <div class="card" style="max-width:620px;margin:25px auto;padding:35px;text-align:center"><div class="eyebrow" style="justify-content:center">✦ POMODORO TIMER</div><div class="focus-time" style="font-size:76px;margin:24px 0 7px" id="focusTimer">25:00</div><div class="focus-caption" id="focusLabel">Ready when you are</div><div class="choice-row" style="justify-content:center;margin-top:24px"><button class="choice selected" data-duration="25">25 min</button><button class="choice" data-duration="45">45 min</button><button class="choice" data-duration="60">60 min</button></div><div class="focus-actions"><button class="btn primary" id="focusStart">Start focus</button><button class="btn" id="focusReset">Reset</button></div><p class="tiny" style="margin-top:22px">Take a short break when your session ends.</p></div>
+   <div class="footer"><span>PLANIFY · FOCUS</span><span>DO LESS, WITH MORE INTENTION.</span></div>
+  </section>
+  <section class="page" id="page-Customize">
+   <div class="eyebrow">MADE BY YOU</div><div class="heading"><div><h1>Customize your space.</h1><p>Make PLANIFY work the way you think, plan and create.</p></div><div class="view-toolbar"><button class="btn" id="replayTour">↻ Take the tour again</button><button class="btn" id="resetSettings">Reset appearance</button></div></div>
+   <div class="settings-layout">
+    <div class="card setting-card"><h3>Your profile</h3><p>Choose how your personal workspace greets you.</p><div class="field"><label for="profileName">DISPLAY NAME</label><input id="profileName" maxlength="32" placeholder="Your name"></div><div class="field"><label for="greetingText">DASHBOARD GREETING</label><input id="greetingText" maxlength="60" placeholder="Welcome back"></div><button class="btn primary" id="saveProfile">Save profile</button></div>
+    <div class="card setting-card"><h3>Accent colour</h3><p>Pick the colour that defines your workspace. Changes apply instantly.</p><div class="swatches" id="swatches"><button class="swatch selected" style="--swatch:#e63946" data-color="#e63946" title="Crimson"></button><button class="swatch" style="--swatch:#8b5cf6" data-color="#8b5cf6" title="Violet"></button><button class="swatch" style="--swatch:#3288e8" data-color="#3288e8" title="Blue"></button><button class="swatch" style="--swatch:#13a889" data-color="#13a889" title="Teal"></button><button class="swatch" style="--swatch:#d18b36" data-color="#d18b36" title="Amber"></button><button class="swatch" style="--swatch:#dc65a8" data-color="#dc65a8" title="Pink"></button><input class="custom-color" type="color" id="customColor" value="#e63946" title="Choose any colour"></div></div>
+    <div class="card setting-card"><h3>Appearance</h3><p>Choose the atmosphere and density that feels right.</p><div class="field"><label>THEME</label><div class="choice-row" id="themeChoices"><button class="choice selected" data-theme="dark">◐ Dark</button><button class="choice" data-theme="light">☼ Light</button></div></div><div class="field"><label>LAYOUT DENSITY</label><div class="choice-row" id="densityChoices"><button class="choice selected" data-density="comfortable">Comfortable</button><button class="choice" data-density="compact">Compact</button></div></div></div>
+    <div class="card setting-card"><h3>Dashboard widgets</h3><p>Choose what appears on your overview. Turn off anything you don't use.</p><div id="widgetToggles"></div></div>
+    <div class="card setting-card"><h3>Dashboard layout</h3><p>Change the order of your widgets. Use the arrows to move sections up or down.</p><div id="widgetOrder"></div></div>
+    <div class="card setting-card"><h3>Your data</h3><p>Your tasks, projects, market watchlist, goals, habits, links, notes and preferences are stored locally in this browser on this device. Export a backup before switching devices.</p><div class="view-toolbar"><button class="btn" id="exportData">↓ Export backup</button><button class="btn" id="importData">↑ Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div></div>
+   </div>
+   <div class="footer"><span>PLANIFY · PERSONALIZATION</span><span>YOUR SPACE. YOUR RULES.</span></div>
+  </section>
+ </div>
+</main>
+</div>
+<div class="modal-back" id="taskModal"><form class="modal" id="taskForm"><div class="modal-head"><h2 id="taskModalTitle">Create a task</h2><button type="button" class="icon-btn" data-close="taskModal">✕</button></div><input type="hidden" id="editTaskId"><div class="field"><label for="taskTitle">TASK NAME</label><input id="taskTitle" maxlength="100" placeholder="What needs to be done?" required></div><div class="field"><label for="taskCategory">CATEGORY</label><select id="taskCategory"><option>Personal</option><option>Work</option><option>Study</option><option>Health</option><option>Other</option></select></div><div class="field"><label for="taskPriority">PRIORITY</label><select id="taskPriority"><option>Medium</option><option>High</option><option>Low</option></select></div><div class="field"><label for="taskDue">DUE DATE (OPTIONAL)</label><input type="date" id="taskDue"></div><div class="field"><label for="taskProject">PROJECT (OPTIONAL)</label><select id="taskProject"><option value="">No project</option></select></div><div class="modal-actions"><button type="button" class="btn" data-close="taskModal">Cancel</button><button class="btn primary" type="submit">Save task</button></div></form></div>
+<div class="modal-back" id="projectModal"><form class="modal" id="projectForm"><div class="modal-head"><h2>Create a project</h2><button type="button" class="icon-btn" data-close="projectModal">✕</button></div><div class="field"><label for="projectName">PROJECT NAME</label><input id="projectName" maxlength="60" placeholder="e.g. Website redesign" required></div><div class="field"><label for="projectDescription">DESCRIPTION</label><textarea id="projectDescription" placeholder="What is this project about?"></textarea></div><div class="modal-actions"><button type="button" class="btn" data-close="projectModal">Cancel</button><button class="btn primary" type="submit">Create project</button></div></form></div>
+<div class="modal-back" id="widgetModal"><form class="modal" id="widgetForm"><div class="modal-head"><h2 id="widgetModalTitle">Add to PLANIFY</h2><button type="button" class="icon-btn" data-close="widgetModal">✕</button></div><div id="widgetModalFields"></div><div class="modal-actions"><button type="button" class="btn" data-close="widgetModal">Cancel</button><button class="btn primary" type="submit">Save</button></div></form></div>
+<div class="toast" id="toast"></div>
+
+<div class="tour-layer" id="tourLayer" aria-live="polite">
+ <div class="tour-backdrop"></div>
+ <div class="tour-spotlight" id="tourSpotlight"></div>
+ <section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourDescription">
+  <div class="tour-top">
+   <div class="tour-brand"><span class="tour-brand-mark">P</span> PLANIFY QUICK TOUR</div>
+   <span class="tour-step-count" id="tourStepCount">STEP 1 OF 9</span>
+  </div>
+  <div class="tour-progress"><div class="tour-progress-fill" id="tourProgressFill"></div></div>
+  <div class="tour-story">
+   <div class="tour-mascot-wrap" aria-label="Pip, your PLANIFY guide">
+    <svg class="tour-mascot" viewBox="0 0 150 160" role="img" aria-labelledby="pipTitle">
+     <title id="pipTitle">Pip, the PLANIFY guide</title>
+     <defs>
+      <linearGradient id="pipBody" x1="0" y1="0" x2="1" y2="1">
+       <stop offset="0" stop-color="#ff6872"/>
+       <stop offset="1" stop-color="#c91f35"/>
+      </linearGradient>
+      <linearGradient id="pipFace" x1="0" y1="0" x2="0" y2="1">
+       <stop offset="0" stop-color="#fffaf4"/>
+       <stop offset="1" stop-color="#f0e5dc"/>
+      </linearGradient>
+     </defs>
+     <ellipse cx="76" cy="146" rx="43" ry="8" fill="#000" opacity=".28"/>
+     <path d="M75 11 C75 2 82 0 86 5" fill="none" stroke="#ff9da3" stroke-width="5" stroke-linecap="round"/>
+     <circle cx="87" cy="5" r="6" fill="#ffd66b" stroke="#fff0bd" stroke-width="2"/>
+     <path d="M36 58 Q20 38 29 24 Q45 30 49 48" fill="#d92e43" stroke="#ff8590" stroke-width="3"/>
+     <path d="M111 48 Q119 29 135 27 Q139 44 120 62" fill="#d92e43" stroke="#ff8590" stroke-width="3"/>
+     <g class="pip-arm-left">
+      <path d="M39 91 Q17 91 15 108 Q16 118 26 116 L44 106" fill="url(#pipBody)" stroke="#ff8991" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="19" cy="111" r="7" fill="#ffb5b8"/>
+     </g>
+     <g class="pip-arm-right">
+      <path d="M111 91 Q134 87 138 103 Q138 114 128 115 L107 105" fill="url(#pipBody)" stroke="#ff8991" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="134" cy="108" r="7" fill="#ffb5b8"/>
+     </g>
+     <path d="M44 125 Q39 139 51 142 L65 142 L68 128" fill="#a91d31" stroke="#ff8991" stroke-width="3"/>
+     <path d="M84 128 L88 142 L103 142 Q115 138 107 125" fill="#a91d31" stroke="#ff8991" stroke-width="3"/>
+     <path d="M31 62 Q31 35 58 31 Q88 22 111 42 Q126 57 119 100 Q115 131 77 135 Q37 132 31 101 Z" fill="url(#pipBody)" stroke="#ff98a0" stroke-width="3"/>
+     <path d="M43 69 Q46 48 74 47 Q103 46 109 69 Q115 95 99 111 Q77 126 54 110 Q38 98 43 69" fill="url(#pipFace)"/>
+     <path d="M52 67 Q60 58 68 67" fill="none" stroke="#61303a" stroke-width="3" stroke-linecap="round"/>
+     <path d="M83 67 Q91 58 99 67" fill="none" stroke="#61303a" stroke-width="3" stroke-linecap="round"/>
+     <g class="pip-eye">
+      <ellipse cx="61" cy="78" rx="7" ry="9" fill="#29232b"/>
+      <circle cx="63" cy="75" r="2.2" fill="white"/>
+     </g>
+     <g class="pip-eye">
+      <ellipse cx="91" cy="78" rx="7" ry="9" fill="#29232b"/>
+      <circle cx="93" cy="75" r="2.2" fill="white"/>
+     </g>
+     <path d="M71 88 Q76 82 81 88 Q80 96 76 96 Q72 95 71 88" fill="#e9a23b"/>
+     <path d="M66 103 Q76 112 87 102" fill="none" stroke="#9e4650" stroke-width="3" stroke-linecap="round"/>
+     <circle cx="49" cy="91" r="4" fill="#f3a0a4" opacity=".8"/>
+     <circle cx="103" cy="91" r="4" fill="#f3a0a4" opacity=".8"/>
+     <path d="M103 35 L109 24 L115 35 L126 39 L115 44 L109 55 L103 44 L93 39 Z" fill="#ffd66b" stroke="#fff0bd" stroke-width="1.5"/>
+     <path d="M35 42 L38 35 L42 42 L49 45 L42 48 L38 55 L35 48 L28 45 Z" fill="#ffd66b" opacity=".9"/>
+    </svg>
+    <span class="tour-mascot-label">PIP · YOUR GUIDE</span>
+   </div>
+   <div class="tour-speech">
+    <div class="tour-voice">PIP IS SHOWING YOU AROUND</div>
+    <h2 id="tourTitle">Welcome to PLANIFY</h2>
+    <p id="tourDescription">Let's take a quick look around your new workspace.</p>
+   </div>
+  </div>
+  <div class="tour-hint" id="tourHint">You can skip this tour at any time. It takes about a minute.</div>
+  <div class="tour-actions">
+   <button class="tour-skip" id="tourSkip">Skip tour</button>
+   <span class="tour-spacer"></span>
+   <button class="tour-back" id="tourBack" disabled>Back</button>
+   <button class="tour-next" id="tourNext">Next →</button>
+  </div>
+ </section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const today=new Date();let calDate=new Date(today.getFullYear(),today.getMonth(),1),miniDate=new Date(today.getFullYear(),today.getMonth(),1);
+const defaultSettings={name:"Your workspace",greeting:"Welcome back",color:"#e63946",theme:"dark",density:"comfortable",widgets:{stats:true,progress:true,calendar:true,tasks:true,focus:true,notes:true,stocks:true,goals:true,habits:true,links:true},order:["stats","progress","calendar","tasks","focus","notes","stocks","goals","habits","links"]};
+const starterTasks=[{id:101,title:"Explore your new workspace",category:"Personal",priority:"High",due:"",project:"",done:false,created:Date.now()},{id:102,title:"Add your first personal task",category:"Personal",priority:"Medium",due:"",project:"",done:false,created:Date.now()-1},{id:103,title:"Plan the week ahead",category:"Work",priority:"Low",due:"",project:"",done:true,created:Date.now()-2}];
+function read(key,fallback){try{let v=JSON.parse(localStorage.getItem("planify_custom_"+key));return v===null?fallback:v}catch{return fallback}}
+let tasks=read("tasks",starterTasks),projects=read("projects",[]),stocks=read("stocks",[]),goals=read("goals",[]),habits=read("habits",[]),quickLinks=read("links",[]);const savedSettings=read("settings",{});let settings={...defaultSettings,...savedSettings,widgets:{...defaultSettings.widgets,...(savedSettings.widgets||{})},order:[...(savedSettings.order||[]),...defaultSettings.order.filter(id=>!(savedSettings.order||[]).includes(id))]};
+let currentFilter="All",focusDuration=25*60,focusRemaining=25*60,focusInterval=null,focusRunning=false;
+function persist(){localStorage.setItem("planify_custom_tasks",JSON.stringify(tasks));localStorage.setItem("planify_custom_projects",JSON.stringify(projects));localStorage.setItem("planify_custom_stocks",JSON.stringify(stocks));localStorage.setItem("planify_custom_goals",JSON.stringify(goals));localStorage.setItem("planify_custom_habits",JSON.stringify(habits));localStorage.setItem("planify_custom_links",JSON.stringify(quickLinks));localStorage.setItem("planify_custom_settings",JSON.stringify(settings))}
+function toast(message){let t=$("#toast");t.textContent=message;t.style.display="block";clearTimeout(window.toastTimeout);window.toastTimeout=setTimeout(()=>t.style.display="none",2400)}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function colorToRgb(hex){let h=hex.replace("#","");if(h.length===3)h=h.split("").map(x=>x+x).join("");let n=parseInt(h,16);return `${n>>16},${(n>>8)&255},${n&255}`}
+function applySettings(){
+ document.documentElement.style.setProperty("--accent",settings.color);document.documentElement.style.setProperty("--accent-rgb",colorToRgb(settings.color));
+ document.body.classList.toggle("light",settings.theme==="light");document.body.classList.toggle("compact",settings.density==="compact");
+ $("#welcome").textContent=(settings.greeting||"Welcome back")+(settings.name&&settings.name!=="Your workspace"?", "+settings.name+".":".");
+ $("#sideName").textContent=settings.name||"Your workspace";$("#sideInitial").textContent=(settings.name||"P").trim().charAt(0).toUpperCase()||"P";$("#topInitial").textContent=$("#sideInitial").textContent;
+ $$(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color.toLowerCase()===settings.color.toLowerCase()));
+ $$("#themeChoices .choice").forEach(b=>b.classList.toggle("selected",b.dataset.theme===settings.theme));
+ $$("#densityChoices .choice").forEach(b=>b.classList.toggle("selected",b.dataset.density===settings.density));
+ $("#profileName").value=settings.name||"";$("#greetingText").value=settings.greeting||"Welcome back";$("#customColor").value=settings.color;
+ $$(".widget").forEach(w=>w.style.display=settings.widgets[w.dataset.widget]?"":"none");
+ const grid=$("#widgetGrid");settings.order.forEach(id=>{let w=grid.querySelector(`[data-widget="${id}"]`);if(w)grid.appendChild(w)});
+ renderWidgetSettings();renderWidgetOrder();persist();
+}
+function renderWidgetSettings(){let labels={stats:["Statistics","Task totals and completion rate"],progress:["Progress","Your overall completion progress"],calendar:["Calendar overview","A mini calendar on your dashboard"],tasks:["Priority tasks","Your next tasks at a glance"],focus:["Focus timer","A quick Pomodoro timer"],notes:["Quick notes","A personal scratchpad"],stocks:["Market watchlist","Manual stock-symbol and paper portfolio tracker"],goals:["Personal goals","Track progress toward your own targets"],habits:["Daily habits","Check off habits you complete today"],links:["Quick links","Shortcuts to your favourite websites"]};$("#widgetToggles").innerHTML=Object.entries(labels).map(([id,[label,desc]])=>`<div class="widget-setting"><div><strong>${label}</strong><small>${desc}</small></div><input class="switch" type="checkbox" data-widget-toggle="${id}" ${settings.widgets[id]?"checked":""} aria-label="Show ${label}"></div>`).join("")}
+function renderWidgetOrder(){let labels={stats:"Statistics",progress:"Progress",calendar:"Calendar overview",tasks:"Priority tasks",focus:"Focus timer",notes:"Quick notes",stocks:"Market watchlist",goals:"Personal goals",habits:"Daily habits",links:"Quick links"};$("#widgetOrder").innerHTML=settings.order.map((id,i)=>`<div class="order-row"><span>${i+1}. ${labels[id]}</span><button data-move="${id}" data-dir="-1" ${i===0?"disabled":""}>↑</button><button data-move="${id}" data-dir="1" ${i===settings.order.length-1?"disabled":""}>↓</button></div>`).join("")}
+function showPage(name){$$(".page").forEach(p=>p.classList.remove("active"));$("#page-"+name).classList.add("active");$$("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("#crumb").textContent=name;if(name==="Calendar")renderLargeCalendar();if(name==="Projects")renderProjects();if(name==="Tasks")renderAllTasks()}
+function updateStats(){
+ let done=tasks.filter(t=>t.done).length,open=tasks.length-done,rate=tasks.length?Math.round(done/tasks.length*100):0;
+ $("#statTotal").textContent=tasks.length;$("#statDone").textContent=done;$("#statOpen").textContent=open;$("#statRate").textContent=rate+"%";$("#progressPercent").textContent=rate+"%";$("#progressFill").style.width=rate+"%";$("#progressDone").textContent=done+" completed";$("#progressOpen").textContent=open+" remaining";$("#navCount").textContent=open||"";
+ $("#taskSummary").textContent=`${tasks.length} total · ${open} open · ${done} completed`;
+}
+function taskHTML(t){return `<div class="task-row"><button class="check ${t.done?"done":""}" data-toggle="${t.id}" aria-label="${t.done?"Mark task as not done":"Mark task as complete"}">${t.done?"✓":""}</button><div class="task-main task-completable" data-toggle="${t.id}" role="button" tabindex="0" aria-label="${t.done?"Mark task as not done":"Mark task as complete"}" title="Click the task to mark it ${t.done?"open":"complete"}"><div class="task-title ${t.done?"done":""}">${escapeHTML(t.title)}</div><div class="task-meta">${escapeHTML(t.category)}${t.due?" · Due "+escapeHTML(t.due):""}${t.project?" · "+escapeHTML(projects.find(p=>p.id==t.project)?.name||"Project"):""}</div></div><span class="priority ${t.priority.toLowerCase()}">${t.priority}</span><div class="task-actions"><button class="icon-btn" style="height:29px;width:29px" data-edit="${t.id}" title="Edit">✎</button><button class="icon-btn" style="height:29px;width:29px" data-delete="${t.id}" title="Delete">×</button></div></div>`}
+function renderDashTasks(){let open=tasks.filter(t=>!t.done).sort((a,b)=>({High:0,Medium:1,Low:2}[a.priority]-({High:0,Medium:1,Low:2}[b.priority]))).slice(0,4);$("#dashTasks").innerHTML=open.length?open.map(taskHTML).join(""):'<div class="empty">All caught up. Nice work.</div>'}
+function renderAllTasks(){let q=$("#taskSearch").value.toLowerCase(),sort=$("#taskSort").value;let list=tasks.filter(t=>(currentFilter==="All"||(currentFilter==="Open"?!t.done:t.done))&&(t.title+" "+t.category+" "+t.project).toLowerCase().includes(q));if(sort==="priority")list.sort((a,b)=>({High:0,Medium:1,Low:2}[a.priority]-{High:0,Medium:1,Low:2}[b.priority]));else if(sort==="created")list.sort((a,b)=>b.created-a.created);else list.sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));$("#allTasks").innerHTML=list.length?list.map(taskHTML).join(""):'<div class="empty">No tasks match this view. Add a task to get started.</div>'}
+function renderMiniCalendar(){let y=miniDate.getFullYear(),m=miniDate.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),names=["S","M","T","W","T","F","S"];$("#miniMonth").textContent=miniDate.toLocaleDateString("en-US",{month:"long",year:"numeric"});let html=names.map(n=>`<div class="cal-cell day">${n}</div>`).join("");for(let i=0;i<first;i++)html+='<div class="cal-cell"></div>';for(let d=1;d<=days;d++){let date=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,isToday=y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate(),has=tasks.some(t=>t.due===date);html+=`<div class="cal-cell ${isToday?"today":""} ${has?"has-task":""}">${d}</div>`}$("#miniCal").innerHTML=html}
+function renderLargeCalendar(){let y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();$("#calendarTitle").textContent=calDate.toLocaleDateString("en-US",{month:"long",year:"numeric"});let html=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="cal-head">${d}</div>`).join("");for(let i=0;i<first;i++)html+='<div class="cal-date" style="opacity:.25"></div>';for(let d=1;d<=days;d++){let date=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,isToday=y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate(),due=tasks.filter(t=>t.due===date);html+=`<div class="cal-date ${isToday?"today":""}"><strong>${d}</strong>${due.map(t=>`<span class="event" title="${escapeHTML(t.title)}">${escapeHTML(t.title)}</span>`).join("")}</div>`}$("#largeCalendar").innerHTML=html}
+function renderProjects(){let html=projects.map(p=>{let linked=tasks.filter(t=>String(t.project)===String(p.id)),done=linked.filter(t=>t.done).length;return `<div class="project-card"><div class="card-head"><span class="tiny">PROJECT</span><button class="icon-btn" data-delete-project="${p.id}" title="Delete project">×</button></div><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description||"No description added.")}</p><div class="project-number">${done}/${linked.length}</div><div class="tiny">TASKS COMPLETED</div></div>`}).join("");$("#projectGrid").innerHTML=html+'<div class="project-card" style="border-style:dashed;display:grid;place-items:center;min-height:150px;color:var(--muted);cursor:pointer" id="emptyProject"><div style="text-align:center"><div style="font-size:22px">＋</div><div style="font-size:11px;margin-top:8px">Create a project</div></div></div>';$("#emptyProject").onclick=openProjectModal}
+function money(value,currency){if(!Number.isFinite(Number(value)))return "—";return new Intl.NumberFormat("en-US",{style:"currency",currency:currency||"USD",maximumFractionDigits:2}).format(Number(value))}
+function renderStocks(){let total=stocks.length;let priced=stocks.filter(x=>Number.isFinite(Number(x.price)));$("#stockSummary").textContent=total?`${total} symbol${total===1?"":"s"} · ${priced.length} with a manually entered price`:"No symbols tracked yet.";$("#stockList").innerHTML=stocks.length?stocks.map(x=>{let price=Number(x.price),avg=Number(x.avg),shares=Number(x.shares),change=avg>0?((price-avg)/avg*100):null;let tone=change===null?"":change>=0?"positive":"negative";return `<div class="stock-row"><div class="stock-symbol">${escapeHTML(x.symbol)}</div><div class="stock-main"><strong>${escapeHTML(x.symbol)}</strong><small>${escapeHTML(String(shares))} share${shares===1?"":"s"} · Avg. ${money(avg,x.currency)}</small></div><div style="text-align:right"><div class="stock-price">${money(price,x.currency)}</div><div class="stock-change ${tone}">${change===null?"Enter average cost":`${change>=0?"+":""}${change.toFixed(2)}% vs. average`}</div></div><div class="inline-actions"><button data-edit-stock="${x.id}">Edit</button><button data-delete-stock="${x.id}">×</button></div></div>`}).join(""):'<div class="empty">Add a stock symbol to start a personal paper watchlist.</div>'}
+function renderGoals(){$("#goalList").innerHTML=goals.length?goals.map(g=>{let pct=Math.min(100,Math.max(0,Number(g.target)>0?Number(g.current)/Number(g.target)*100:0));return `<div class="goal-row"><div class="goal-main"><strong>${escapeHTML(g.title)}</strong><div class="goal-track"><span style="width:${pct}%"></span></div><div class="goal-number">${escapeHTML(String(g.current))} / ${escapeHTML(String(g.target))} ${escapeHTML(g.unit||"")} · ${Math.round(pct)}%</div></div><div class="inline-actions"><button data-goal-step="${g.id}">+1</button><button data-delete-goal="${g.id}">×</button></div></div>`}).join(""):'<div class="empty">No goals yet. Add one you want to work toward.</div>'}
+function dateKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function renderHabits(){let key=dateKey(),done=habits.filter(h=>(h.days||[]).includes(key)).length;$("#habitList").innerHTML=habits.length?`<div class="tiny" style="margin-bottom:5px">${done} OF ${habits.length} COMPLETED TODAY</div>`+habits.map(h=>{let checked=(h.days||[]).includes(key);return `<div class="habit-row"><button class="habit-check ${checked?"done":""}" data-habit-toggle="${h.id}" aria-label="Toggle habit">${checked?"✓":""}</button><div class="stock-main"><strong style="font-size:11px;${checked?"text-decoration:line-through;color:var(--soft)":""}">${escapeHTML(h.title)}</strong><small>${checked?"Completed today":"Daily habit"}</small></div><div class="inline-actions"><button data-delete-habit="${h.id}">×</button></div></div>`}).join(""):'<div class="empty">Add a small habit you want to practise daily.</div>'}
+function safeExternalUrl(value){try{let u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}}
+function renderLinks(){$("#linkList").innerHTML=quickLinks.length?quickLinks.map(l=>{let url=safeExternalUrl(l.url);return `<div class="link-row"><div class="link-icon">↗</div><div class="link-main"><strong>${escapeHTML(l.title)}</strong><small>${escapeHTML(url||"Invalid link")}</small></div>${url?`<a class="btn small" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Open</a>`:""}<div class="inline-actions"><button data-delete-link="${l.id}">×</button></div></div>`}).join(""):'<div class="empty">Pin the websites you use most often.</div>'}
+function openWidgetModal(type,id=null){let record=null;if(id!==null){let list={stock:stocks,goal:goals,habit:habits,link:quickLinks}[type];record=list.find(x=>x.id===id)}
+ let config={stock:{title:record?"Update watchlist symbol":"Add a stock symbol",fields:`<div class="field"><label>SYMBOL / TICKER</label><input name="symbol" maxlength="12" placeholder="e.g. AAPL" required value="${escapeHTML(record?.symbol||"")}"></div><div class="field"><label>NUMBER OF SHARES (PAPER TRACKING)</label><input name="shares" type="number" min="0" step="0.0001" required value="${record?.shares??1}"></div><div class="field"><label>AVERAGE PRICE</label><input name="avg" type="number" min="0" step="0.01" required value="${record?.avg??""}"></div><div class="field"><label>YOUR MANUALLY ENTERED PRICE</label><input name="price" type="number" min="0" step="0.01" required value="${record?.price??""}"></div><div class="field"><label>CURRENCY</label><select name="currency"><option value="USD" ${record?.currency!=="EUR"?"selected":""}>USD ($)</option><option value="EUR" ${record?.currency==="EUR"?"selected":""}>EUR (€)</option></select></div>`},
+ goal:{title:"Add a personal goal",fields:`<div class="field"><label>GOAL</label><input name="title" maxlength="60" placeholder="e.g. Read 12 books" required value="${escapeHTML(record?.title||"")}"></div><div class="field"><label>TARGET</label><input name="target" type="number" min="1" step="1" required value="${record?.target??12}"></div><div class="field"><label>CURRENT PROGRESS</label><input name="current" type="number" min="0" step="1" required value="${record?.current??0}"></div><div class="field"><label>UNIT (OPTIONAL)</label><input name="unit" maxlength="18" placeholder="books, sessions, pages..." value="${escapeHTML(record?.unit||"")}"></div>`},
+ habit:{title:"Add a daily habit",fields:`<div class="field"><label>HABIT NAME</label><input name="title" maxlength="55" placeholder="e.g. Read for 15 minutes" required value="${escapeHTML(record?.title||"")}"></div>`},
+ link:{title:"Add a quick link",fields:`<div class="field"><label>LINK NAME</label><input name="title" maxlength="40" placeholder="e.g. School portal" required value="${escapeHTML(record?.title||"")}"></div><div class="field"><label>WEBSITE URL</label><input name="url" type="url" placeholder="https://example.com" required value="${escapeHTML(record?.url||"")}"></div>`}};
+ currentWidgetType=type;currentWidgetId=id;$("#widgetModalTitle").textContent=config[type].title;$("#widgetModalFields").innerHTML=config[type].fields;$("#widgetModal").classList.add("show");$("#widgetModalFields input")?.focus()}
+let currentWidgetType=null,currentWidgetId=null;
+function saveWidgetForm(e){e.preventDefault();let data=Object.fromEntries(new FormData(e.target).entries()),id=currentWidgetId; if(currentWidgetType==="stock"){let symbol=data.symbol.trim().toUpperCase(),shares=Number(data.shares),avg=Number(data.avg),price=Number(data.price);if(!/^[A-Z0-9.^=-]{1,12}$/.test(symbol)||![shares,avg,price].every(Number.isFinite)||shares<0||avg<0||price<0){alert("Enter a valid ticker and non-negative numbers.");return}let item={id:id??Date.now(),symbol,shares,avg,price,currency:data.currency};if(id)stocks=stocks.map(x=>x.id===id?item:x);else stocks.push(item)}
+ if(currentWidgetType==="goal"){let item={id:id??Date.now(),title:data.title.trim(),target:Number(data.target),current:Number(data.current),unit:data.unit.trim()};if(!item.title||!Number.isFinite(item.target)||!Number.isFinite(item.current)||item.target<1||item.current<0){alert("Enter a goal and valid progress numbers.");return}if(id)goals=goals.map(x=>x.id===id?item:x);else goals.push(item)}
+ if(currentWidgetType==="habit"){let item={id:id??Date.now(),title:data.title.trim(),days:id?(habits.find(x=>x.id===id)?.days||[]):[]};if(!item.title)return;if(id)habits=habits.map(x=>x.id===id?item:x);else habits.push(item)}
+ if(currentWidgetType==="link"){let url=safeExternalUrl(data.url.trim()),item={id:id??Date.now(),title:data.title.trim(),url};if(!item.title||!url){alert("Enter a name and a valid http:// or https:// website address.");return}if(id)quickLinks=quickLinks.map(x=>x.id===id?item:x);else quickLinks.push(item)}
+ persist();refresh();closeModal("widgetModal");toast("Widget updated")}
+function refresh(){updateStats();renderDashTasks();renderAllTasks();renderMiniCalendar();renderLargeCalendar();renderProjects();renderStocks();renderGoals();renderHabits();renderLinks();$("#taskProject").innerHTML='<option value="">No project</option>'+projects.map(p=>`<option value="${p.id}">${escapeHTML(p.name)}</option>`).join("");}
+function openTaskModal(id=null){$("#taskForm").reset();$("#editTaskId").value="";$("#taskModalTitle").textContent=id?"Edit task":"Create a task";if(id){let t=tasks.find(x=>x.id===id);if(!t)return;$("#editTaskId").value=id;$("#taskTitle").value=t.title;$("#taskCategory").value=t.category;$("#taskPriority").value=t.priority;$("#taskDue").value=t.due||"";$("#taskProject").value=t.project||""}$("#taskModal").classList.add("show");$("#taskTitle").focus()}
+function closeModal(id){$("#"+id).classList.remove("show")}
+function saveTask(e){e.preventDefault();let id=Number($("#editTaskId").value),payload={title:$("#taskTitle").value.trim(),category:$("#taskCategory").value,priority:$("#taskPriority").value,due:$("#taskDue").value,project:$("#taskProject").value};if(!payload.title)return;if(id){tasks=tasks.map(t=>t.id===id?{...t,...payload}:t);toast("Task updated")}else{tasks.unshift({id:Date.now(),...payload,done:false,created:Date.now()});toast("Task created")}persist();refresh();closeModal("taskModal");if(!id)toast("Task added — ready when you are!")}
+function updateTimer(){let mm=String(Math.floor(focusRemaining/60)).padStart(2,"0"),ss=String(focusRemaining%60).padStart(2,"0"),txt=mm+":"+ss;$("#focusTimer").textContent=txt;$("#dashTimer").textContent=txt;let label=focusRunning?"Stay focused. You've got this.":focusRemaining===0?"Session complete — take a break.":"Ready when you are";$("#focusLabel").textContent=label;$("#dashTimerLabel").textContent=label;$("#focusStart").textContent=focusRunning?"Pause":"Start focus";$("#dashStart").textContent=focusRunning?"Pause":"Start focus"}
+function stopTimer(){if(focusInterval)clearInterval(focusInterval);focusInterval=null;focusRunning=false}
+function toggleTimer(){if(focusRunning){stopTimer()}else{focusRunning=true;focusInterval=setInterval(()=>{focusRemaining--;if(focusRemaining<=0){focusRemaining=0;stopTimer();toast("Focus session complete! Take a break.")}updateTimer()},1000)}updateTimer()}
+function resetTimer(){stopTimer();focusRemaining=focusDuration;updateTimer()}
+function setDuration(min){stopTimer();focusDuration=min*60;focusRemaining=focusDuration;$$("[data-duration]").forEach(b=>b.classList.toggle("selected",Number(b.dataset.duration)===min));updateTimer()}
+function openProjectModal(){$("#projectForm").reset();$("#projectModal").classList.add("show");$("#projectName").focus()}
+function applyColor(c){settings.color=c;applySettings()}
+$("#todayText").textContent=today.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
+$("#nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
+$$("[data-page]").forEach(b=>{if(b.parentElement!==$("#nav"))b.addEventListener("click",()=>showPage(b.dataset.page))});
+$("#quickCustomize").onclick=()=>showPage("Customize");$("#addTaskTop").onclick=$("#addTaskPage").onclick=()=>openTaskModal();$("#goCalendar").onclick=()=>showPage("Calendar");$("#goTasks").onclick=()=>showPage("Tasks");
+["#taskModal","#projectModal"].forEach(sel=>$(sel).addEventListener("click",e=>{if(e.target===$(sel))closeModal(sel.slice(1))}));
+$$("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+$("#taskForm").addEventListener("submit",saveTask);
+["#addStock","#addGoal","#addHabit","#addLink"].forEach((sel,i)=>$(sel).addEventListener("click",()=>openWidgetModal(["stock","goal","habit","link"][i])));
+$("#widgetForm").addEventListener("submit",saveWidgetForm);
+$("#taskTabs").addEventListener("click",e=>{let b=e.target.closest("[data-filter]");if(!b)return;currentFilter=b.dataset.filter;$$("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));renderAllTasks()});
+$("#taskSearch").addEventListener("input",renderAllTasks);$("#taskSort").addEventListener("change",renderAllTasks);
+document.addEventListener("keydown",e=>{let target=e.target.closest(".task-completable[data-toggle]");if(target&&(e.key==="Enter"||e.key===" ")){e.preventDefault();let x=tasks.find(a=>a.id===Number(target.dataset.toggle));if(x){x.done=!x.done;persist();refresh();toast(x.done?"✓ Task completed!":"Task reopened")}}});
+document.addEventListener("click",e=>{let t=e.target.closest("[data-toggle]"),d=e.target.closest("[data-delete]"),ed=e.target.closest("[data-edit]"),dp=e.target.closest("[data-delete-project]"),es=e.target.closest("[data-edit-stock]"),ds=e.target.closest("[data-delete-stock]"),gs=e.target.closest("[data-goal-step]"),dg=e.target.closest("[data-delete-goal]"),ht=e.target.closest("[data-habit-toggle]"),dh=e.target.closest("[data-delete-habit]"),dl=e.target.closest("[data-delete-link]");if(t){let x=tasks.find(a=>a.id===Number(t.dataset.toggle));if(x){x.done=!x.done;persist();refresh();toast(x.done?"✓ Task completed!":"Task reopened")}}if(d){tasks=tasks.filter(x=>x.id!==Number(d.dataset.delete));persist();refresh();toast("Task deleted")}if(ed)openTaskModal(Number(ed.dataset.edit));if(dp){projects=projects.filter(p=>p.id!==Number(dp.dataset.deleteProject));tasks=tasks.map(t=>String(t.project)===String(dp.dataset.deleteProject)?{...t,project:""}:t);persist();refresh();toast("Project deleted")}if(es)openWidgetModal("stock",Number(es.dataset.editStock));if(ds){stocks=stocks.filter(x=>x.id!==Number(ds.dataset.deleteStock));persist();refresh();toast("Symbol removed")}if(gs){let g=goals.find(x=>x.id===Number(gs.dataset.goalStep));if(g){g.current=Math.min(Number(g.target),Number(g.current)+1);persist();renderGoals();toast("Goal progress updated")}}if(dg){goals=goals.filter(x=>x.id!==Number(dg.dataset.deleteGoal));persist();renderGoals()}if(ht){let h=habits.find(x=>x.id===Number(ht.dataset.habitToggle));if(h){let key=dateKey();h.days=h.days||[];h.days=h.days.includes(key)?h.days.filter(x=>x!==key):[...h.days,key];persist();renderHabits()}}if(dh){habits=habits.filter(x=>x.id!==Number(dh.dataset.deleteHabit));persist();renderHabits()}if(dl){quickLinks=quickLinks.filter(x=>x.id!==Number(dl.dataset.deleteLink));persist();renderLinks()}});
+$("#miniPrev").onclick=()=>{miniDate.setMonth(miniDate.getMonth()-1);renderMiniCalendar()};$("#miniNext").onclick=()=>{miniDate.setMonth(miniDate.getMonth()+1);renderMiniCalendar()};
+$("#calPrev").onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderLargeCalendar()};$("#calNext").onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderLargeCalendar()};$("#calToday").onclick=()=>{calDate=new Date(today.getFullYear(),today.getMonth(),1);renderLargeCalendar()};
+$("#addProject").onclick=openProjectModal;$("#projectForm").addEventListener("submit",e=>{e.preventDefault();projects.push({id:Date.now(),name:$("#projectName").value.trim(),description:$("#projectDescription").value.trim()});persist();refresh();closeModal("projectModal");toast("Project created")});
+$("#dashStart").onclick=$("#focusStart").onclick=toggleTimer;$("#dashReset").onclick=$("#focusReset").onclick=resetTimer;$$("[data-duration]").forEach(b=>b.onclick=()=>setDuration(Number(b.dataset.duration)));
+$("#quickNote").value=read("note","");$("#quickNote").addEventListener("input",()=>{localStorage.setItem("planify_custom_note",JSON.stringify($("#quickNote").value));$("#noteSaved").textContent="SAVED JUST NOW"});
+$("#saveProfile").onclick=()=>{settings.name=$("#profileName").value.trim()||"Your workspace";settings.greeting=$("#greetingText").value.trim()||"Welcome back";applySettings();toast("Profile updated")};
+$("#swatches").addEventListener("click",e=>{let b=e.target.closest("[data-color]");if(b)applyColor(b.dataset.color)});$("#customColor").oninput=e=>applyColor(e.target.value);
+$("#themeChoices").onclick=e=>{let b=e.target.closest("[data-theme]");if(!b)return;settings.theme=b.dataset.theme;applySettings()};
+$("#densityChoices").onclick=e=>{let b=e.target.closest("[data-density]");if(!b)return;settings.density=b.dataset.density;applySettings()};
+$("#widgetToggles").addEventListener("change",e=>{let c=e.target.closest("[data-widget-toggle]");if(!c)return;settings.widgets[c.dataset.widgetToggle]=c.checked;applySettings()});
+$("#widgetOrder").addEventListener("click",e=>{let b=e.target.closest("[data-move]");if(!b)return;let i=settings.order.indexOf(b.dataset.move),j=i+Number(b.dataset.dir);if(j<0||j>=settings.order.length)return;[settings.order[i],settings.order[j]]=[settings.order[j],settings.order[i]];applySettings()});
+$("#resetSettings").onclick=()=>{settings={...defaultSettings,widgets:{...defaultSettings.widgets},order:[...defaultSettings.order]};applySettings();toast("Appearance reset")};
+$("#exportData").onclick=()=>{let data={tasks,projects,stocks,goals,habits,links:quickLinks,settings,note:$("#quickNote").value};let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="planify-backup.json";a.click();URL.revokeObjectURL(a.href);toast("Backup exported")};
+$("#importData").onclick=()=>$("#importFile").click();$("#importFile").onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let data=JSON.parse(await file.text());if(!Array.isArray(data.tasks)||!Array.isArray(data.projects)||!data.settings)throw Error("Invalid backup");tasks=data.tasks;projects=data.projects;stocks=Array.isArray(data.stocks)?data.stocks:[];goals=Array.isArray(data.goals)?data.goals:[];habits=Array.isArray(data.habits)?data.habits:[];quickLinks=Array.isArray(data.links)?data.links:[];settings={...defaultSettings,...data.settings,widgets:{...defaultSettings.widgets,...data.settings.widgets},order:[...(data.settings.order||[]),...defaultSettings.order.filter(id=>!(data.settings.order||[]).includes(id))]};$("#quickNote").value=data.note||"";localStorage.setItem("planify_custom_note",JSON.stringify($("#quickNote").value));persist();applySettings();refresh();toast("Backup imported")}catch(err){alert("That backup file could not be opened.")}e.target.value=""};
+
+// Guided first-time tour. Completion/skip is remembered on this browser.
+const planifyTourSteps = [
+ {title:"Welcome to PLANIFY",description:"This is your personal productivity workspace. The tour will show you where everything lives and how to make the app feel like your own.",hint:"About one minute · You can skip whenever you like.",page:"Overview",target:null},
+ {title:"Your overview",description:"Your overview brings the important information together: task progress, your calendar, priority tasks, focus timer, notes and extra widgets.",hint:"Think of this page as your personal command centre.",page:"Overview",target:"#page-Overview .widget-grid"},
+ {title:"Tasks and deadlines",description:"Create tasks, set a category and priority, add a due date, connect a task to a project, then mark it complete when you're done.",hint:"Your task changes update the progress and statistics automatically.",page:"Tasks",target:"#page-Tasks .card"},
+ {title:"Your calendar",description:"The calendar gives you a monthly view. Tasks with due dates appear on the date they are due, so you can see what's coming up.",hint:"Use Previous, Next or Today to move around.",page:"Calendar",target:"#page-Calendar .calendar-large"},
+ {title:"Projects",description:"Use projects to group related tasks. For example, you could create a project for school, a personal goal or a bigger piece of work.",hint:"Tasks can be linked to a project when you create or edit them.",page:"Projects",target:"#page-Projects .project-grid"},
+ {title:"Focus mode",description:"Start a focus session when you want to work without distractions. Choose a 25, 45 or 60 minute session and pause or reset it whenever you need.",hint:"The timer is a simple productivity aid — use it in the way that works for you.",page:"Focus",target:"#page-Focus .card"},
+ {title:"Your widgets",description:"Your overview can include extra widgets such as a market watchlist, personal goals, daily habits and quick links, as well as notes and planning tools.",hint:"The market watchlist is a manual tracker, not live financial data.",page:"Overview",target:"#page-Overview .widget-grid"},
+ {title:"Make PLANIFY yours",description:"Open Customize workspace to change your name, accent colour, dark or light theme, compact layout, dashboard widgets and their order.",hint:"You can turn widgets on or off and move them up or down.",page:"Customize",target:"#page-Customize #widgetToggles"},
+ {title:"You're ready to go",description:"That's the tour! Start by adding a task, creating a project or adjusting your dashboard. You can replay this tour later using the ? button in the top bar.",hint:"Your tasks and settings are saved in this browser on this device.",page:"Overview",target:"#page-Overview .heading"}
+];
+let planifyTourIndex = 0;
+let planifyTourSpotTimer = null;
+
+function updatePlanifyTourSpotlight(){
+ const step = planifyTourSteps[planifyTourIndex];
+ const spotlight = $("#tourSpotlight");
+ if (!step || !step.target || !$("#tourLayer").classList.contains("show")) {
+  spotlight.style.display = "none";
+  return;
+ }
+ const target = document.querySelector(step.target);
+ if (!target || getComputedStyle(target).display === "none") {
+  spotlight.style.display = "none";
+  return;
+ }
+ const rect = target.getBoundingClientRect();
+ if (!rect.width || !rect.height) {
+  spotlight.style.display = "none";
+  return;
+ }
+ const pad = 5;
+ spotlight.style.display = "block";
+ spotlight.style.top = `${Math.max(4, rect.top - pad)}px`;
+ spotlight.style.left = `${Math.max(4, rect.left - pad)}px`;
+ spotlight.style.width = `${Math.min(window.innerWidth - 8, rect.width + pad * 2)}px`;
+ spotlight.style.height = `${Math.min(window.innerHeight - 8, rect.height + pad * 2)}px`;
+}
+
+function renderPlanifyTour(){
+ const step = planifyTourSteps[planifyTourIndex];
+ if (!step) return;
+ if (step.page) showPage(step.page);
+ $("#tourLayer").classList.toggle("welcome", !step.target);
+ $("#tourStepCount").textContent = `STEP ${planifyTourIndex + 1} OF ${planifyTourSteps.length}`;
+ $("#tourProgressFill").style.width = `${((planifyTourIndex + 1) / planifyTourSteps.length) * 100}%`;
+ $("#tourTitle").textContent = step.title;
+ $("#tourDescription").textContent = step.description;
+ $("#tourHint").textContent = step.hint;
+ $("#tourBack").disabled = planifyTourIndex === 0;
+ $("#tourNext").textContent = planifyTourIndex === planifyTourSteps.length - 1 ? "Finish ✓" : "Next →";
+ $("#tourSpotlight").style.display = "none";
+ clearTimeout(planifyTourSpotTimer);
+ if (step.target) {
+  const target = document.querySelector(step.target);
+  if (target) target.scrollIntoView({ behavior:"smooth", block:"center", inline:"nearest" });
+  planifyTourSpotTimer = setTimeout(updatePlanifyTourSpotlight, 420);
+ }
+}
+
+function startPlanifyTour(){
+ planifyTourIndex = 0;
+ $("#tourLayer").classList.add("show");
+ renderPlanifyTour();
+}
+
+function finishPlanifyTour(){
+ $("#tourLayer").classList.remove("show", "welcome");
+ $("#tourSpotlight").style.display = "none";
+ clearTimeout(planifyTourSpotTimer);
+ try { localStorage.setItem("planify_intro_tour_done_v1", "yes"); } catch (error) {}
+}
+
+$("#tourNext").addEventListener("click", () => {
+ if (planifyTourIndex >= planifyTourSteps.length - 1) {
+  finishPlanifyTour();
+  toast("You're all set. Welcome to PLANIFY!");
+  return;
+ }
+ planifyTourIndex++;
+ renderPlanifyTour();
+});
+$("#tourBack").addEventListener("click", () => {
+ if (planifyTourIndex > 0) {
+  planifyTourIndex--;
+  renderPlanifyTour();
+ }
+});
+$("#tourSkip").addEventListener("click", () => {
+ finishPlanifyTour();
+ toast("Tour skipped. You can replay it any time.");
+});
+$("#restartTourTop").addEventListener("click", startPlanifyTour);
+$("#replayTour").addEventListener("click", startPlanifyTour);
+window.addEventListener("resize", updatePlanifyTourSpotlight);
+window.addEventListener("scroll", () => {
+ if ($("#tourLayer").classList.contains("show")) updatePlanifyTourSpotlight();
+}, true);
+document.addEventListener("keydown", event => {
+ if (!$("#tourLayer").classList.contains("show")) return;
+ if (event.key === "Escape") finishPlanifyTour();
+ if (event.key === "ArrowRight") $("#tourNext").click();
+ if (event.key === "ArrowLeft" && planifyTourIndex > 0) $("#tourBack").click();
+});
+
+applySettings();refresh();updateTimer();
+setTimeout(() => {
+ let tourAlreadySeen = false;
+ try { tourAlreadySeen = localStorage.getItem("planify_intro_tour_done_v1") === "yes"; } catch (error) {}
+ if (!tourAlreadySeen) startPlanifyTour();
+}, 650);
+
+</script>
+</body>
+</html>
